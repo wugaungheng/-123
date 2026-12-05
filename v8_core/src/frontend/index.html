@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0d1117">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>IRE-AGI V8.0 · 观测控制台</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/mobile/icons/apple-touch-icon.png">
+  <!-- V8 第 6 项（2026-10-12）：思维模式标签与思考链组件内联样式 -->
+  <style id="step6Style">
+    .think-mode-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;}
+    .tm-tab{border:1px solid #30363d;background:#161b22;color:#c9d1d9;border-radius:14px;padding:4px 10px;font-size:12px;cursor:pointer;}
+    .tm-tab.active{border-color:#58a6ff;color:#58a6ff;background:#0d2233;}
+    .chain-step{display:flex;gap:6px;align-items:flex-start;padding:4px 0;border-bottom:1px dashed #21262d;font-size:12px;}
+    .chain-kind{flex:0 0 auto;font-size:10px;padding:1px 6px;border-radius:8px;background:#21262d;color:#8b949e;}
+    .chain-kind.tool{background:#3a2e12;color:#fbbf24;}
+    .chain-kind.evidence{background:#123c2b;color:#4ade80;}
+    .chain-kind.conclusion{background:#1f3a5c;color:#79c0ff;}
+    .chain-seq{flex:0 0 auto;color:#6e7681;font-size:10px;}
+    .chain-content{color:#c9d1d9;word-break:break-word;white-space:pre-wrap;}
+    .chain-box{max-height:220px;overflow:auto;}
+    .chain-curve{margin-top:8px;}
+    #ebCurve{display:block;background:#0d1117;border:1px solid #21262d;border-radius:4px;}
+  .voice-cam-bar { display:flex; align-items:center; gap:6px; padding:4px 10px; border-bottom:1px solid #e5e5e8; background:#fafafa; flex-wrap:wrap; }
+  .voice-cam-bar .btn-mini { font-size:12px; padding:2px 8px; }
+  .voice-cam-bar .sc-meta { font-size:11px; color:#888; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot" id="healthDot"></span>
+      <h1>IRE-AGI V8.0</h1>
+      <span class="subtitle" id="headerModel">自主大脑</span>
+    </div>
+    <nav class="view-nav" id="viewNav">
+      <button class="nav-btn active" data-view="chat">聊天</button>
+      <button class="nav-btn" data-view="tasks">任务树</button>
+      <button class="nav-btn" data-view="trace">工具轨迹</button>
+      <button class="nav-btn" data-view="evolution">演化</button>
+      <button class="nav-btn" data-view="resources">资源</button>
+    </nav>
+    <div class="top-actions">
+      <span id="connBadge" class="status-pill">连接中…</span>
+    </div>
+  </header>
+
+  <main class="stage">
+    <!-- ============ 视图 1：多会话聊天 ============ -->
+    <section class="view active" id="view-chat">
+      <div class="chat-layout">
+        <aside class="session-panel">
+          <div class="sp-head">
+            <h3>会话</h3>
+            <button class="btn-mini" id="btnNewSession">＋新建</button>
+          </div>
+          <ul class="session-list" id="sessionList"></ul>
+        </aside>
+
+        <section class="chat-area">
+          <div class="chat-header">
+            <h2 id="chatTitle">新会话</h2>
+            <div class="header-actions">
+              <button class="btn-ghost" id="btnClearSession" title="清空当前会话">清空</button>
+            </div>
+          </div>
+          <div id="messages" class="messages"></div>
+          <!-- 连续语音 / TTS 播报 / 连续拍摄控制条（2026-10-26 桌面同步手机端能力） -->
+          <div class="voice-cam-bar">
+            <button id="btnVoiceLoop" class="btn-mini" title="连续聆听（VAD 自动语音识别，静音 1s 自动发送）">🎤 连续语音</button>
+            <button id="btnTtsToggle" class="btn-mini" title="语音播报开关">🔊 播报</button>
+            <span class="sc-meta" id="voiceLoopState">语音待命</span>
+            <button id="btnCamScan" class="btn-mini" title="连续拍摄（摄像头连拍推送到后端视觉感知）">📷 连续拍摄</button>
+            <video id="camVideo" width="160" height="120" autoplay playsinline muted style="display:none;border:1px solid #30363d;border-radius:4px;"></video>
+          </div>
+          <footer class="input-area">
+            <textarea id="userInput" rows="1" placeholder="输入消息，Enter 发送，Shift+Enter 换行"></textarea>
+            <button id="btnSend" class="btn-send" title="发送消息">发送</button>
+          </footer>
+        </section>
+
+        <aside class="tele-panel">
+          <section class="panel-card">
+            <h3>意识熵 S_c</h3>
+            <div class="sc-display">
+              <div class="sc-value" id="scValue">0.0000</div>
+              <div class="sc-bar"><div class="sc-bar-fill" id="scBar"></div></div>
+              <div class="sc-meta" id="scMeta">等待数据…</div>
+            </div>
+            <canvas id="scChart" width="300" height="120"></canvas>
+          </section>
+
+          <!-- V8 第 6 项（2026-10-12）：思维模式标签区 -->
+          <section class="panel-card">
+            <h3>思维模式</h3>
+            <div class="think-mode-tabs" id="thinkModeBox">
+              <button class="tm-tab active" data-mode="deep">深度思考</button>
+              <button class="tm-tab" data-mode="fast">快速响应</button>
+              <button class="tm-tab" data-mode="intuition">直觉模式</button>
+              <button class="tm-tab" data-mode="reflection">反思模式</button>
+            </div>
+            <div class="sc-meta" id="thinkModeMeta">等待数据…</div>
+          </section>
+
+          <!-- V8 第 6 项（2026-10-12）：思考链收集组件展示 -->
+          <section class="panel-card">
+            <h3>思考链 <button class="btn-mini" id="btnChainToggle" title="折叠/展开">展开</button></h3>
+            <div class="sc-meta" id="chainMeta">暂无思考链（发送消息后在此实时展示最新 thinking）</div>
+            <div class="chain-box" id="chainBox" style="display:none">
+              <div class="chain-steps" id="chainSteps"><div class="empty">暂无思考链</div></div>
+              <div class="chain-curve">
+                <svg id="ebCurve" width="300" height="70" viewBox="0 0 300 70"></svg>
+                <div class="sc-meta">E_b 曲线（执行侧熵）</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- P1（2026-10-25）：视觉感知时间线（数据来自 /api/perception/recent） -->
+          <section class="panel-card">
+            <h3>视觉感知 <button class="btn-mini" id="btnRefreshPercep" title="刷新">刷新</button></h3>
+            <ul class="kv-list" id="percepList">
+              <li><span>最近视觉</span><span>暂无感知事件</span></li>
+            </ul>
+            <div class="sc-meta" id="percepMeta">等待手机推帧…</div>
+          </section>
+
+          <section class="panel-card">
+            <h3>系统状态</h3>
+            <ul class="kv-list" id="sysStatus">
+              <li><span>模型</span><span id="sysModel">-</span></li>
+              <li><span>熵状态</span><span id="sysEntropy">-</span></li>
+              <li><span>上下文</span><span id="sysCtx">-</span></li>
+              <li><span>记忆规模</span><span id="sysMemory">-</span></li>
+            </ul>
+          </section>
+
+          <section class="panel-card">
+            <h3>技能库 <button class="btn-mini" id="btnAddSkill">+</button></h3>
+            <ul class="skill-list" id="skillList"><li class="empty">暂无技能</li></ul>
+          </section>
+
+          <section class="panel-card">
+            <h3>推理设置</h3>
+            <label>温度 <input type="number" id="setTemp" step="0.1" min="0" max="2" value="0.7"></label>
+            <label>最大 Tokens <input type="number" id="setMaxTokens" step="64" min="64" max="4096" value="1024"></label>
+            <label>Top-P <input type="number" id="setTopP" step="0.05" min="0" max="1" value="0.95"></label>
+            <button class="btn-mini full" id="btnApplySettings">应用设置</button>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ 视图 2：任务树 ============ -->
+    <section class="view" id="view-tasks">
+      <div class="dash-head">
+        <h2>任务树</h2>
+        <div class="dash-utils">
+          <select id="taskSel" class="select"></select>
+          <button class="btn-ghost" id="btnRefreshTasks">刷新</button>
+        </div>
+      </div>
+      <div class="task-summary" id="taskSummary"></div>
+      <div class="task-tree" id="taskTree">
+        <div class="empty">暂无任务树（执行任务后在此查看节点状态 / 依赖 / 输出）</div>
+      </div>
+    </section>
+
+    <!-- ============ 视图 3：工具调用轨迹 ============ -->
+    <section class="view" id="view-trace">
+      <div class="dash-head">
+        <h2>工具调用轨迹</h2>
+        <div class="dash-utils">
+          <span class="pill-sm" id="traceMode">轮询</span>
+          <button class="btn-ghost" id="btnPauseTrace">暂停</button>
+          <button class="btn-ghost" id="btnClearTrace">清屏</button>
+        </div>
+      </div>
+      <div class="trace-filters">
+        <label><input type="checkbox" id="fTool" checked> 工具</label>
+        <label><input type="checkbox" id="fLLM" checked> LLM</label>
+        <label><input type="checkbox" id="fSession"> 会话</label>
+        <label><input type="checkbox" id="fAnomaly"> 异常</label>
+      </div>
+      <div class="trace-list" id="traceList"><div class="empty">等待事件流…</div></div>
+    </section>
+
+    <!-- ============ 视图 4：演化状态 ============ -->
+    <section class="view" id="view-evolution">
+      <div class="dash-head">
+        <h2>演化状态</h2>
+        <button class="btn-ghost" id="btnRefreshEvo">刷新</button>
+      </div>
+      <div class="evo-grid">
+        <div class="panel-card">
+          <h3>S_c 概览</h3>
+          <div class="sc-value big" id="evoSc">0.0000</div>
+          <div class="sc-meta" id="evoScMeta">-</div>
+          <canvas id="evoChart" width="520" height="140"></canvas>
+        </div>
+        <div class="panel-card">
+          <h3>迭代信号</h3>
+          <ul class="kv-list" id="evoSignals"></ul>
+        </div>
+        <div class="panel-card">
+          <h3>失败教训库</h3>
+          <div id="lessonsBox"><div class="empty">无失败教训记录</div></div>
+        </div>
+        <div class="panel-card">
+          <h3>递归轨迹</h3>
+          <div id="traceBox"><div class="empty">无递归迭代轨迹</div></div>
+        </div>
+        <div class="panel-card wide">
+          <h3>迭代记录</h3>
+          <table class="table" id="iterTable">
+            <thead><tr><th>时间</th><th>决策</th><th>S_c</th><th>候选</th><th>结果</th></tr></thead>
+            <tbody><tr><td colspan="5" class="empty">无迭代记录</td></tr></tbody>
+          </table>
+        </div>
+        <div class="panel-card wide">
+          <h3>部署记录</h3>
+          <table class="table" id="deployTable">
+            <thead><tr><th>时间</th><th>目标</th><th>状态</th><th>摘要</th></tr></thead>
+            <tbody><tr><td colspan="4" class="empty">无部署记录</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 视图 5：资源占用 ============ -->
+    <section class="view" id="view-resources">
+      <div class="dash-head">
+        <h2>资源占用概览</h2>
+        <button class="btn-ghost" id="btnRefreshRes">刷新</button>
+      </div>
+      <div class="res-grid">
+        <div class="panel-card">
+          <h3>CPU / 内存 / GPU</h3>
+          <div class="gauge" data-k="cpu"><div class="gauge-label">CPU</div><div class="gauge-bar"><div class="fill"></div></div><span class="val">-</span></div>
+          <div class="gauge" data-k="mem"><div class="gauge-label">内存</div><div class="gauge-bar"><div class="fill"></div></div><span class="val">-</span></div>
+          <div class="gauge" data-k="gpu"><div class="gauge-label">GPU</div><div class="gauge-bar"><div class="fill"></div></div><span class="val">-</span></div>
+        </div>
+        <div class="panel-card">
+          <h3>执行侧健康信号</h3>
+          <div class="gauge" data-k="tool_fail_rate"><div class="gauge-label">工具失败率</div><div class="gauge-bar"><div class="fill"></div></div><span class="val">-</span></div>
+          <div class="gauge" data-k="heal_stress"><div class="gauge-label">自愈压力</div><div class="gauge-bar"><div class="fill"></div></div><span class="val">-</span></div>
+          <div class="gauge" data-k="ctx_util"><div class="gauge-label">上下文占用</div><div class="gauge-bar"><div class="fill"></div></div><span class="val">-</span></div>
+          <div class="gauge" data-k="latency"><div class="gauge-label">延迟压力</div><div class="gauge-bar"><div class="fill"></div></div><span class="val">-</span></div>
+        </div>
+        <div class="panel-card">
+          <h3>执行侧熵 E_b</h3>
+          <div class="sc-value big" id="ebValue">-</div>
+          <div class="sc-meta" id="ebMeta">-</div>
+        </div>
+        <div class="panel-card">
+          <h3>记忆规模（知识图谱）</h3>
+          <ul class="kv-list" id="memStats"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" id="bottomNav">
+    <button class="nav-btn active" data-view="chat"><span class="ic">💬</span>聊天</button>
+    <button class="nav-btn" data-view="tasks"><span class="ic">🌳</span>任务</button>
+    <button class="nav-btn" data-view="trace"><span class="ic">🛠</span>轨迹</button>
+    <button class="nav-btn" data-view="evolution"><span class="ic">📈</span>演化</button>
+    <button class="nav-btn" data-view="resources"><span class="ic">📊</span>资源</button>
+  </nav>
+
+  <!-- 技能添加弹窗 -->
+  <div class="modal" id="skillModal" style="display:none">
+    <div class="modal-box">
+      <h3>添加技能</h3>
+      <input id="skillName" placeholder="技能名称">
+      <input id="skillDesc" placeholder="技能描述">
+      <textarea id="skillPrompt" rows="4" placeholder="技能提示词"></textarea>
+      <div class="modal-actions">
+        <button class="btn-ghost" id="btnSkillCancel">取消</button>
+        <button class="btn-send" id="btnSkillSave">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

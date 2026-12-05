@@ -1,0 +1,74 @@
+{
+  "version": 2,
+  "description": "LLM / 嵌入 Provider 统一配置模板。复制为 src/data/llm_providers.json 后按需修改；config.py 与 backend/llm.py 优先读取该文件，缺失或字段缺省时使用内置常量兜底。修改后需重启服务生效。",
+  "backend": {
+    "name": "ollama",
+    "note": "可选值：ollama / api / llamacpp / embed。默认走 Ollama 本地推理；填 api 则走 OpenAI 兼容接口。"
+  },
+  "ollama": {
+    "base_url": "http://127.0.0.1:11434",
+    "model": "qwen2.5:7b",
+    "fallback_models": [
+      "qwen2.5:7b"
+    ],
+    "vision_model": "qwen2.5vl:latest",
+    "num_ctx": 8192,
+    "keep_alive": -1,
+    "timeout": 600,
+    "think": true,
+    "num_gpu": -1,
+    "max_tokens": 32768,
+    "num_predict": 4096,
+    "stream": true
+  },
+  "api": {
+    "enabled": false,
+    "base_url": "https://api.openai.com",
+    "model": "gpt-4o-mini",
+    "key_env": "OPENAI_API_KEY",
+    "key_file": "data/llm_api_key.txt",
+    "timeout": 300,
+    "poll_timeout": 2.5,
+    "max_tokens": 8192,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "num_ctx": 32768,
+    "reasoning": false,
+    "reasoning_effort": "medium",
+    "think": false,
+    "num_predict": 4096,
+    "stream": true
+  },
+  "embed": {
+    "provider": "ollama",
+    "model": "bge-m3",
+    "url": "http://127.0.0.1:11434/api/embed",
+    "timeout": 60,
+    "batch_size": 16
+  },
+  "llamacpp": {
+    "model_candidates": [
+      "models/ire-agi-v8-core-q4_k_m.gguf",
+      "models/ire-agi-v8-core-f16.gguf"
+    ],
+    "lora_enabled": true,
+    "lora_path": "weights/wgh_lora_20261022.gguf",
+    "lora_base": "models/qwen2.5-7b-instruct-f16.gguf",
+    "lora_scale": 1.0,
+    "note": "直接加载 gguf + LoRA 时使用本段。lora_base 是可选的基座 gguf；只挂 LoRA 到已合并模型时留空。"
+  },
+  "retry_guard": {
+    "note": "本地后端连续失败自动熔断与降级。fail_threshold 为连续失败次数阈值，cooldown_s 为冷却秒数。",
+    "fail_threshold": 2,
+    "cooldown_s": 300,
+    "state_file": "data/llm_retry_guard.json"
+  },
+  "finetune_api": {
+    "note": "本地微调连续失败达阈值时的 OpenAI 兼容 API 微调通道。enabled=false 或未配端点时降级为提示。",
+    "enabled": false,
+    "base_url": "",
+    "model": "",
+    "key_env": "FINETUNE_API_KEY",
+    "key_file": "data/llm_finetune_api_key.txt"
+  }
+}

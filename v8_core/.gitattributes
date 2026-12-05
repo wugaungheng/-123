@@ -1,0 +1,9 @@
+# 关闭行尾自动转换：保证任何平台 clone 后 CHECKSUMS.sha256 可直接校验
+* -text
+
+# 显式声明二进制
+*.gguf binary
+*.png binary
+*.jpg binary
+*.ico binary
+*.zip binary

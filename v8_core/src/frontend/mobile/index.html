@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0e1a">
+<title>IRE-AGI V8 移动控制台</title>
+<link rel="manifest" href="/mobile/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/mobile/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="/mobile/style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- 顶部状态栏 -->
+  <header id="topbar">
+    <div class="brand">
+      <span class="logo">V8</span>
+      <div class="brand-text">
+        <div class="brand-title">IRE-AGI 移动控制台</div>
+        <div class="brand-sub" id="connInfo">连接中…</div>
+      </div>
+    </div>
+    <div class="sc-pill" id="scPill">
+      <span class="sc-label">S_c</span>
+      <span class="sc-val" id="scVal">--</span>
+      <span class="sc-state" id="scState">--</span>
+    </div>
+    <span id="senseChip" hidden style="font-size:11px;color:#5ad1ff;white-space:nowrap;flex:none;">画面感知中</span>
+  </header>
+
+  <!-- 页面容器 -->
+  <main id="view">
+
+    <!-- ============ Tab: 对话 ============ -->
+    <section class="tab-page active" id="tab-chat">
+      <!-- 桌面预览（可折叠） -->
+      <div class="preview-card" id="previewCard">
+        <div class="card-head" id="previewToggle">
+          <span class="card-title">桌面实时画面</span>
+          <span class="card-extra" id="previewState">手动</span>
+        </div>
+        <div class="preview-body" id="previewBody">
+          <img id="screenImg" alt="桌面画面" hidden>
+          <div class="placeholder" id="screenPlaceholder">正在抓取桌面画面…</div>
+          <div class="preview-actions">
+            <button id="btnShot" class="btn small">刷新画面</button>
+            <label class="switch-line"><input type="checkbox" id="autoShot"><span>实时直连（直播）</span></label>
+          </div>
+        </div>
+      </div>
+
+      <!-- 对话区 -->
+      <div id="messages" class="messages"></div>
+    </section>
+
+    <!-- ============ Tab: 任务 ============ -->
+    <section class="tab-page" id="tab-tasks">
+      <div class="card">
+        <div class="card-head"><span class="card-title">意识熵 S_c 趋势</span><span class="card-extra" id="taskScMeta"></span></div>
+        <canvas id="scCanvas" class="sc-canvas" width="340" height="90"></canvas>
+      </div>
+      <div class="grid-2">
+        <div class="stat-card"><div class="stat-num" id="stTotal">--</div><div class="stat-label">调用总数</div></div>
+        <div class="stat-card"><div class="stat-num" id="stTool">--</div><div class="stat-label">工具调用</div></div>
+        <div class="stat-card"><div class="stat-num" id="stFail">--</div><div class="stat-label">失败/重试</div></div>
+        <div class="stat-card"><div class="stat-num" id="stSpeed">--</div><div class="stat-label">吞吐 t/s</div></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="card-title">最近工具执行</span></div>
+        <ul id="taskLogs" class="kv-list"></ul>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="card-title">自愈 / 免疫</span></div>
+        <ul id="healList" class="kv-list"></ul>
+      </div>
+    </section>
+
+    <!-- ============ Tab: 技能 ============ -->
+    <section class="tab-page" id="tab-skills">
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">已装载技能</span>
+          <button id="btnAddSkill" class="btn small primary">+ 新建</button>
+        </div>
+        <ul id="skillList" class="kv-list"></ul>
+      </div>
+      <div class="card" id="skillFormCard" hidden>
+        <div class="card-head"><span class="card-title">新建技能</span></div>
+        <div class="form">
+          <input id="skName" placeholder="技能名称（如 周报生成）" maxlength="40">
+          <input id="skDesc" placeholder="描述（一句话说明用途）">
+          <textarea id="skPrompt" rows="5" placeholder="技能提示词 / 指令模板…"></textarea>
+          <div class="form-row">
+            <button id="btnSkillSave" class="btn small primary">保存</button>
+            <button id="btnSkillCancel" class="btn small">取消</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Tab: 我的 ============ -->
+    <section class="tab-page" id="tab-me">
+      <div class="card">
+        <div class="card-head"><span class="card-title">系统</span></div>
+        <ul class="kv-list">
+          <li><span class="k">模型</span><span class="v" id="meModel">--</span></li>
+          <li><span class="k">加载耗时</span><span class="v" id="meLoad">--</span></li>
+          <li><span class="k">会话消息数</span><span class="v" id="meHistory">--</span></li>
+          <li><span class="k">连接地址</span><span class="v" id="meHost">--</span></li>
+          <li><span class="k">免疫层</span><span class="v" id="meImmune">--</span></li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="card-title">推理参数</span></div>
+        <div class="form">
+          <label class="range-line">温度 temperature <b id="vTemp"></b><input type="range" id="setTemp" min="0" max="2" step="0.05"></label>
+          <label class="range-line">最大输出 max_tokens <b id="vMax"></b><input type="range" id="setMax" min="128" max="8192" step="128"></label>
+          <label class="range-line">Top-P <b id="vTopP"></b><input type="range" id="setTopP" min="0" max="1" step="0.05"></label>
+          <button id="btnApplySettings" class="btn small primary">应用参数</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="card-title">远程访问令牌</span></div>
+        <div class="form">
+          <input id="mtokenInput" placeholder="粘贴桌面端生成的访问令牌（如 4 位数字）" autocomplete="off" maxlength="80">
+          <div class="form-row">
+            <button id="mtokenSave" class="btn small primary">保存令牌</button>
+            <button id="mtokenClear" class="btn small">清除</button>
+          </div>
+          <div id="mtokenState" class="k" style="font-size:12px;color:#fbbf24;padding-top:6px;">未配置访问令牌（远程只读/对话将受限）</div>
+          <p class="k" style="font-size:11px;color:#8b96b8;line-height:1.5;padding-top:2px;">
+            令牌由桌面端「防御 → 生成访问令牌」产生，默认 30 分钟有效、到期自动失效，
+            可在桌面端随时撤销。仅用于打开受限只读/对话能力，危险工具在服务端一律拒绝。
+          </p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="card-title">隐私（P3）</span></div>
+        <div class="form">
+          <label class="switch-line">
+            <input type="checkbox" id="visionRecv" checked>
+            <span>服务端视觉接收开关（关闭后电脑端不再接收手机帧）</span>
+          </label>
+          <p class="k" style="font-size:11px;color:#8b96b8;line-height:1.5;padding-top:2px;">
+            关闭即断流：服务端立即拒绝推帧（403 vision_disabled），已接收帧默认
+            24 小时后自动清理，可随时重新开启。
+          </p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="card-title">对话</span></div>
+        <button id="btnReset" class="btn danger">清空会话记录</button>
+      </div>
+      <!-- [P1-1 2026-11-06] 观测四本账：意识熵曲线 / bias 灯 / 决策分支 / RSI / 变体评估 -->
+      <div class="card" id="obsCard">
+        <div class="card-head">
+          <span class="card-title">观测 · 四本账</span>
+          <span class="k" id="obsLive" style="font-size:11px;color:#fbbf24;">连接中…</span>
+        </div>
+        <ul class="kv-list">
+          <li><span class="k">意识熵 S_c</span><span class="v" id="obsSc">--</span></li>
+          <li><span class="k">探索 bias</span><span class="v" id="obsBias">--</span></li>
+          <li><span class="k">熵供源</span><span class="v" id="obsSupply">--</span></li>
+          <li><span class="k">决策分支</span><span class="v" id="obsBranch">--</span></li>
+          <li><span class="k">候选池放大</span><span class="v" id="obsPool">--</span></li>
+          <li><span class="k">RSI / 变体</span><span class="v" id="obsRsi">--</span></li>
+        </ul>
+        <div id="obsSpark" style="height:34px;display:flex;align-items:flex-end;gap:2px;padding:6px 2px 2px;"></div>
+        <div class="form-row" style="padding-top:6px;">
+          <button id="obsRefresh" class="btn small">刷新</button>
+        </div>
+      </div>
+      <div class="card about">
+        <div class="card-title">关于本控制台</div>
+        <p class="about-text">IRE-AGI V8 本地智能体（RTX 4090 桌面机）的 PWA 移动端。全部推理与数据均在桌面机本地完成，截图与状态不外传。</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 底部输入条（仅对话页显示） -->
+  <footer id="composer" class="composer">
+    <div class="attach-row" id="attachRow" hidden></div>
+    <div class="voice-row" id="voiceRow" style="display:flex;align-items:center;gap:10px;padding:6px 12px 0;">
+      <label class="switch-line"><input type="checkbox" id="autoVoice" checked><span>连续聆听</span></label>
+      <span id="voiceState" class="voice-state" style="font-size:12px;color:#8b96b8;">待命</span>
+    </div>
+    <div class="input-row">
+      <button id="btnAttach" class="chip-btn attach-btn" type="button" aria-label="添加图片或文件">＋</button>
+      <button id="btnCam" class="chip-btn cam-btn" type="button" aria-label="拍照推帧（手机摄像头视觉）">
+        <svg class="cam-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+      </button>
+      <button id="btnMic" class="chip-btn mic-btn" type="button" aria-label="语音输入（录音自动转文字发送）">
+        <svg class="mic-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="22"></line></svg>
+      </button>
+      <textarea id="userInput" rows="1" placeholder="输入消息，回车发送…" enterkeyhint="send"></textarea>
+      <button id="btnTts" class="chip-btn tts-btn" type="button" aria-label="语音播报开关">
+        <svg class="tts-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.4 5.6a9 9 0 0 1 0 12.8"></path></svg>
+      </button>
+      <button id="btnSend" class="send-btn">发送</button>
+    </div>
+    <input type="file" id="fileInput" accept="image/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.md,.csv,.json,.yaml,.yml,.log" multiple hidden>
+    <input type="file" id="camFile" accept="image/*" capture="environment" hidden>
+  </footer>
+
+  <!-- 拍照推帧取景卡片（P0：手机摄像头 → /api/phone_frame → vision_describe 回显） -->
+  <div id="camCard" class="cam-card" hidden>
+    <div class="cam-card-head">手机摄像头视觉</div>
+    <video id="camVideo" autoplay playsinline muted></video>
+    <div class="cam-card-actions">
+      <label class="switch-line"><input type="checkbox" id="autoScan"><span>自动连拍</span></label>
+      <button id="btnCamClose" class="btn small" type="button">取消</button>
+      <button id="btnCamShoot" class="btn small primary" type="button">拍照识别</button>
+    </div>
+  </div>
+
+  <!-- 图片大图查看遮罩 -->
+  <div id="imgViewer" class="img-viewer" hidden>
+    <div class="img-viewer-mask"></div>
+    <img id="imgViewerImg" alt="大图预览">
+    <button id="imgViewerClose" class="img-viewer-close">×</button>
+  </div>
+
+  <!-- 底部导航 -->
+  <nav id="tabbar">
+    <button class="tab active" data-tab="chat">对话</button>
+    <button class="tab" data-tab="tasks">任务</button>
+    <button class="tab" data-tab="skills">技能</button>
+    <button class="tab" data-tab="me">我的</button>
+  </nav>
+
+  <div id="toast"></div>
+</div>
+
+<script src="/mobile/app.js"></script>
+<script src="/mobile/obs.js"></script>
+</body>
+</html>
