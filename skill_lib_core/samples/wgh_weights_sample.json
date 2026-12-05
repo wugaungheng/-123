@@ -1,0 +1,14 @@
+{
+  "note": "1 条 wgh 权重注册样例记录（路径已占位化，不含权重二进制）",
+  "weights": [
+    {
+      "artifact_id": "wgh_weights_20261011_loop_embed_1",
+      "model_path": "<V8_ROOT>\\sandbox\\wgh_loop_weights\\wgh_embed_smoke.bin",
+      "meta": {
+        "name": "wgh_embed_smoke",
+        "format": "bin"
+      },
+      "registered_at": "2026-10-11 18:59:12"
+    }
+  ]
+}

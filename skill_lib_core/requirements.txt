@@ -1,0 +1,17 @@
+# 技能库（Skill Library）实现参考包 —— 依赖说明
+# 目标环境：Python >= 3.10（开发与验证环境为 CPython 3.11 / Windows 11，Linux 亦可用）
+
+# ---- 运行时依赖（源码 src/ 使用）----
+# knowledge_graph.py、relation_miner.py 使用 numpy 做向量与距离计算
+numpy>=1.24
+
+# ---- 可选依赖 ----
+# 仅在需要解析 samples/strategies/*.yaml 时使用；不装则按 QUICKSTART.md 第 3 节的降级读法处理
+PyYAML>=6.0
+
+# ---- 说明 ----
+# 1) SQLite 使用 Python 标准库 sqlite3，无需外部数据库服务。
+# 2) 其余全部为标准库（json / re / hashlib / threading / sqlite3 等），无其他第三方包。
+# 3) src/ 中出现的 backend.* 导入属于原始工程的模块划分，本参考包不含该包，
+#    直接 import 运行需自行补齐等价实现（详见 README 第 6 节、QUICKSTART 第 6 节）。
+# 4) verify.py 仅依赖标准库。

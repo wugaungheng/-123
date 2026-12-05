@@ -1,0 +1,21 @@
+# P2-5 认知核心解耦 技能文件：技能/模式沉淀策略
+# 本文件描述一个【方法论策略包】：cognitive.py 认知核心是一个"按需加载技能 +
+# 反射执行策略"的薄壳，运行时读取本 yaml 定位策略实现模块，再反射调用对应函数。
+id: skill_extraction
+name: 技能/模式沉淀策略
+category: 方法论/技能沉淀
+module: backend.core.strategies.skill_extraction
+version: "1.0"
+strategies:
+  extract_failure_skill:
+    func: extract_failure_skill
+    source_method: _extract_failure_skill
+    description: 由 cognitive._extract_failure_skill 逐字迁移，经薄壳反射执行
+  extract_skill:
+    func: extract_skill
+    source_method: _extract_skill
+    description: 由 cognitive._extract_skill 逐字迁移，经薄壳反射执行
+  persist_skill:
+    func: persist_skill
+    source_method: _persist_skill
+    description: 由 cognitive._persist_skill 逐字迁移，经薄壳反射执行

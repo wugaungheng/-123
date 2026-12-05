@@ -1,0 +1,17 @@
+# 经验库（Experience Library）实现参考包 —— 依赖说明
+# 目标环境：Python >= 3.10（开发与验证环境为 CPython 3.11 / Windows 11，Linux 亦可用）
+
+# ---- 运行时依赖 ----
+# 无。src/ 下 5 个模块全部使用 Python 标准库：
+#   json / os / sys / time / hashlib / argparse / atexit / importlib / threading / pathlib
+# 因此本文件无需 pip install 任何包即可读取样例数据、重建索引、运行数据结构示例。
+
+# ---- 可选依赖 ----
+PyYAML>=6.0      # 仅当需要解析 YAML 配置或策略文件时使用，本包样例不含 YAML
+
+# ---- 说明 ----
+# 1) src/ 中出现的 backend.* 导入（backend.core.entropy_bus、backend.memory.knowledge_graph、
+#    backend.evolution.* 等）属于原始工程的模块划分，本参考包不包含该包。
+#    直接 import 运行需补齐等价实现，或将源码放回完整工程的 backend 目录结构。
+# 2) 原始工程的经验库依赖 numpy 的路径在图谱/向量侧，本包抽取的 5 个模块未直接 import numpy。
+# 3) verify.py 仅依赖标准库。

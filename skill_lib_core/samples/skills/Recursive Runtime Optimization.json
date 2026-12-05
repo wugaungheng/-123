@@ -1,0 +1,7 @@
+{
+  "name": "Recursive Runtime Optimization",
+  "description": "Establishing a loop of 'Monitoring -> Diagnosis -> Source Rewriting' to autonomously optimize code complexity in real-time (e.g., O(n) to O(1)).",
+  "prompt": "Recursive Runtime Optimization：Establishing a loop of 'Monitoring -> Diagnosis -> Source Rewriting' to autonomously optimize code complexity in real-time (e.g., O(n) to O(1)).",
+  "score": 1.0,
+  "updated_at": "2026-08-27"
+}

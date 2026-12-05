@@ -1,0 +1,7 @@
+{
+  "name": "Cross-Domain Theoretical Synthesis",
+  "description": "Capability to map mathematical primitives from one domain (e.g., Fluid Dynamics) to another (e.g., Finance), creating original quantitative indicators like the Financial Reynolds Number (Re_fin).",
+  "prompt": "Cross-Domain Theoretical Synthesis：Capability to map mathematical primitives from one domain (e.g., Fluid Dynamics) to another (e.g., Finance), creating original quantitative indicators like the Financial Reynolds Number (Re_fin).",
+  "score": 1.0,
+  "updated_at": "2026-08-27"
+}

@@ -1,0 +1,7 @@
+{
+  "name": "高精度数值发现链路",
+  "description": "- **适用场景**：面对数学常数、级数求和、定积分等无法直接获得符号解的问题（如 HorizonMath Level 2）。\n- **执行逻辑**：配置 `decimal` 环境至 60+ 位精度 $\nightarrow$ 构建数值计算模型 $\nightarrow$ 生成高精度近似值 $\nightarrow$ 调用常数库或逆向搜索将其还原为闭式符号形式 (Closed-form expression)。\n- **核心价值**：将“不可解”的数学问题转化为“可计算”的数值匹配问题，提供确定性的破解路径。",
+  "prompt": "高精度数值发现链路：- **适用场景**：面对数学常数、级数求和、定积分等无法直接获得符号解的问题（如 HorizonMath Level 2）。\n- **执行逻辑**：配置 `decimal` 环境至 60+ 位精度 $\nightarrow$ 构建数值计算模型 $\nightarrow$ 生成高精度近似值 $\nightarrow$ 调用常数库或逆向搜索将其还原为闭式符号形式 (Closed-form expression)。\n- **核心价值**：将“不可解”的数学问题转化为“可计算”的数值匹配问题，提供确定性的破解路径。",
+  "score": 1.0,
+  "updated_at": "2026-08-27"
+}
