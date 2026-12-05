@@ -20,3 +20,11 @@ memory/
 tasks/
 evolution/
 progress/
+
+# v8_core 是源码包，不受上面的运行态目录规则影响
+!v8_core/src/backend/memory/
+!v8_core/src/backend/memory/**
+!v8_core/src/backend/tasks/
+!v8_core/src/backend/tasks/**
+!v8_core/src/backend/evolution/
+!v8_core/src/backend/evolution/**

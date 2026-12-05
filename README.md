@@ -10,6 +10,21 @@ IRE-AGI v7.0 是基于**武光衡理论**的高级意识熵驱动 AGI 框架，�
 
 IRE-AGI v7.0 is an advanced consciousness-entropy-driven AGI framework based on **Wu Guangheng's Theory**, implementing intelligent recognition engine capabilities.
 
+## 仓库内容 | Repository Contents
+
+本仓库包含四个可独立使用的部分，各自带完整文档与校验材料：
+
+| 路径 | 内容 | 从哪里开始 |
+|------|------|-----------|
+| `ire_agi_v7.py` | v7.0 单文件实现，纯 Python + tkinter GUI | 直接 `python ire_agi_v7.py`，说明见下文 |
+| [`v8_core/`](v8_core/README.md) | V8 核心实现源码（285 个 Python 模块）+ LoRA 权重样板 + 复现材料 | [v8_core/QUICKSTART.md](v8_core/QUICKSTART.md) |
+| [`skill_lib_core/`](skill_lib_core/) | 技能库实现源码 | 见目录内 README |
+| [`experience_lib_core/`](experience_lib_core/) | 经验库实现源码 | 见目录内 README |
+| [`WIE_Verification/`](WIE_Verification/README.md) | 武光衡信息一元论统一方程论文、验证证据与可复现脚本 | [WIE_Verification/README.md](WIE_Verification/README.md) |
+
+`v8_core` 是独立于 v7 单文件的模块化实现，两者代码不共享，运行方式也不同。若目标是复现 V8，
+请直接看 `v8_core/REPRODUCE.md`（权重获取与合并）和 `v8_core/WEIGHTS.md`（权重清单与哈希）。
+
 ## 核心公式 | Core Formula
 
 意识熵（Consciousness Entropy）计算公式：
@@ -100,6 +115,15 @@ IRE-AGI-OpenSource/
 ├── README.md            # 本文件
 ├── requirements.txt     # 依赖清单
 ├── .gitignore           # Git 忽略配置
+├── v8_core/             # V8 模块化实现（源码 + 权重样板 + 复现材料）
+│   ├── src/             # 285 个 Python 模块（backend / frontend / GUI）
+│   ├── weights/         # LoRA 适配器样板（含 SHA256）
+│   ├── scripts/         # 权重获取、合并、量化、校验脚本
+│   ├── config/          # 模型后端配置模板
+│   ├── verify.py        # 完整性自检
+│   └── CHECKSUMS.sha256 # 全文件校验和
+├── skill_lib_core/      # 技能库实现源码
+├── experience_lib_core/ # 经验库实现源码
 └── WIE_Verification/    # 武光衡信息一元论统一方程开源验证资料
     ├── README.md        # 验证总览（参照 OpenAI 公共数学验证论文组织）
     ├── REVISION_LOG.md  # 修订追踪与引用指南
